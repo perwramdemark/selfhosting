@@ -11,6 +11,12 @@ services:
     ports:
       - 8083:8083
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     labels:
       glance.name: Calibre-Web
       glance.icon: sh:calibre-web

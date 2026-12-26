@@ -13,7 +13,7 @@ origin:
 # replicas instances
 replicas:
   - url: https://adguard-dumbledore.w8k.site
-  - url: https://adguard-labero.w8k.site
+# - url: https://adguard-labero.w8k.site
 
 api:
   # Port, default 8080

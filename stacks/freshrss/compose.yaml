@@ -11,6 +11,12 @@ services:
     ports:
       - 8120:80
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     labels:
       glance.name: Freshrss
       glance.icon: sh:freshrss

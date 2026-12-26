@@ -3,6 +3,14 @@ services:
     image: cloudflare/cloudflared:latest
     container_name: cloudflared
     command: tunnel --no-autoupdate run --token ${TOKEN}
+    environment:
+      - TUNNEL_METRICS=0.0.0.0:60123
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks: {}
     labels:
       glance.name: Cloudflare

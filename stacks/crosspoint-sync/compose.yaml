@@ -1,0 +1,33 @@
+services:
+  crosspoint-sync:
+    image: ghcr.io/crosspoint-reader/crosspoint-sync:main
+    container_name: crosspoint-sync
+    ports:
+      - 8095:8080
+    volumes:
+      - /home/houdini/crosspoint-sync:/data
+    environment:
+      LISTEN_ADDRESS: "::"
+      REGISTRATION_DISABLED: "false"
+      TRUST_PROXY: "true"
+      TOKEN_ENC_KEY: ${TOKEN_ENC_KEY}
+      LIBRARY_OPDS_URL: https://ebooks.w8k.site/opds
+      LIBRARY_OPDS_USERNAME: ${LIBRARY_OPDS_USERNAME}
+      LIBRARY_OPDS_PASSWORD: ${LIBRARY_OPDS_PASSWORD}
+    labels:
+      glance.name: CrossPoint Sync
+      glance.icon: https://sync.w8k.site/favicon.png
+      glance.url: https://sync.w8k.site/app/
+      glance.description: Reading sync and stats
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -qO-
+        - http://127.0.0.1:8080/healthz
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+networks: {}

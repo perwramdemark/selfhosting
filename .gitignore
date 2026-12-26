@@ -45,3 +45,17 @@ tailscale/
 tinyauth/
 transmission/
 tugtainer/
+
+# App runtime data (databases, logs, keys)
+/cleanuparr/
+/crosspoint-sync/
+/seerr/
+
+# Generic runtime files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+logs/

@@ -1,14 +1,29 @@
 services:
   tugtainer:
     container_name: tugtainer
-    restart: unless-stopped
-    image: quenary/tugtainer:latest
-    ports:
-      - 9412:80
+    image: ghcr.io/quenary/tugtainer:2
     volumes:
       - /home/houdini/tugtainer:/tugtainer
-      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+    environment:
+      - AGENT_SECRET=${AGENT_SECRET}
+      - TZ=${TZ}
+      - AGENT_ALLOW_ENDPOINTS=127.0.0.1:8001,192.168.1.11:9413
+    ports:
+      - 9412:80
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -f
+        - http://localhost:80/api/public/health
+      interval: 2m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     labels:
+      dev.quenary.tugtainer.protected: true
       glance.name: Tugtainer
       glance.icon: sh:tugtainer
       glance.url: https://tugtainer.w8k.site

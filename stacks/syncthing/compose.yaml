@@ -16,6 +16,12 @@ services:
       - 22000:22000/udp
       - 21027:21027/udp
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fkLsS -m 2 127.0.0.1:8384/rest/noauth/health | grep -o OK || exit 1"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     labels:
       glance.name: Syncthing
       glance.icon: sh:syncthing

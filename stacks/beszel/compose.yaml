@@ -9,14 +9,10 @@ services:
       - /home/houdini/beszel/beszel_data:/beszel_data
       - /home/houdini/beszel/beszel_socket:/beszel_socket
     healthcheck:
-      test:
-        - CMD
-        - /beszel
-        - health
-        - --url
-        - http://localhost:8090
+      test: ["CMD", "/beszel", "health", "--url", "http://localhost:8090"]
       start_period: 5s
       interval: 120s
+      retries: 3
     labels:
       glance.name: Beszel
       glance.icon: sh:beszel
@@ -33,7 +29,9 @@ services:
         - CMD
         - /agent
         - health
-      interval: 120s
+      interval: 60s
+      timeout: 10s
+      retries: 3
     volumes:
       - /home/houdini/beszel/beszel_socket:/beszel_socket
       - /var/run/docker.sock:/var/run/docker.sock:ro

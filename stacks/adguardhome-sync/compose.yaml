@@ -20,6 +20,12 @@ services:
     ports:
       - 8080:8080
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/healthz"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 20s
     labels:
       glance.name: AdGuard Home sync
       glance.icon: sh:adguardhome-sync

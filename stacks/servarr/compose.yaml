@@ -12,6 +12,16 @@ services:
     ports:
       - 7878:7878
     restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -f
+        - http://localhost:7878/ping
+      interval: 2m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     labels:
       glance.name: Radarr
       glance.icon: sh:radarr
@@ -29,6 +39,16 @@ services:
     ports:
       - 9696:9696
     restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -f
+        - http://localhost:9696/ping
+      interval: 2m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     labels:
       glance.name: Prowlarr
       glance.icon: sh:prowlarr
@@ -47,6 +67,16 @@ services:
       - /mnt/data/media:/media
     ports:
       - 8989:8989
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -f
+        - http://localhost:8989/ping
+      interval: 2m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     labels:
       glance.name: Sonarr
       glance.icon: sh:sonarr
@@ -65,6 +95,16 @@ services:
     ports:
       - 8686:8686
     restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -f
+        - http://localhost:8686/ping
+      interval: 2m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     labels:
       glance.name: Lidarr
       glance.icon: sh:lidarr
@@ -83,14 +123,88 @@ services:
     ports:
       - 6767:6767
     restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -sSf
+          http://127.0.0.1:6767/api/system/status?apikey=${BAZARR_API_KEY} ||
+          exit 1
+      interval: 2m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     labels:
       glance.name: Bazarr
       glance.icon: sh:bazarr
       glance.url: https://bazarr.w8k.site
       glance.description: Subtitles
-  jellyseerr:
-    image: fallenbagel/jellyseerr:latest
-    container_name: jellyseerr
+  unpackerr:
+    image: golift/unpackerr:latest
+    container_name: unpackerr
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - UN_SONARR_0_URL=http://sonarr:8989
+      - UN_SONARR_0_API_KEY=${SONARR_API_KEY}
+      - UN_SONARR_0_PATHS_0=/media
+      - UN_SONARR_0_PROTOCOLS=torrent
+      - UN_SONARR_0_TIMEOUT=10s
+      - UN_SONARR_0_DELETE_ORIG=false
+      - UN_SONARR_0_DELETE_DELAY=5m
+      - UN_RADARR_0_URL=http://radarr:7878
+      - UN_RADARR_0_API_KEY=${RADARR_API_KEY}
+      - UN_RADARR_0_PATHS_0=/media
+      - UN_RADARR_0_PROTOCOLS=torrent
+      - UN_RADARR_0_TIMEOUT=10s
+      - UN_RADARR_0_DELETE_ORIG=false
+      - UN_RADARR_0_DELETE_DELAY=5m
+      - UN_LIDARR_0_URL=http://lidarr:8686
+      - UN_LIDARR_0_API_KEY=${LIDARR_API_KEY}
+      - UN_LIDARR_0_PATHS_0=/media
+      - UN_LIDARR_0_PROTOCOLS=torrent
+      - UN_LIDARR_0_TIMEOUT=10s
+      - UN_LIDARR_0_DELETE_ORIG=false
+      - UN_LIDARR_0_DELETE_DELAY=5m
+    volumes:
+      - /mnt/data/media:/media
+    labels:
+      glance.name: Unpackerr
+      glance.icon: sh:hashicorp-packer
+      glance.description: Archive Extraction
+  cleanuparr:
+    image: ghcr.io/cleanuparr/cleanuparr:latest
+    container_name: cleanuparr
+    restart: unless-stopped
+    ports:
+      - 11011:11011
+    volumes:
+      - /home/houdini/cleanuparr:/config
+      - /mnt/data/media:/media
+    environment:
+      - PORT=11011
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=022
+      - TZ=${TZ}
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -f
+        - http://localhost:11011/health
+      interval: 30s # Check every 30 seconds
+      timeout: 10s # Allow up to 10 seconds for response
+      start_period: 30s # Wait 30 seconds before first check
+      retries: 3 # Mark unhealthy after 3 consecutive failures
+    labels:
+      glance.name: Cleanuparr
+      glance.icon: sh:clean-slate
+      glance.description: Cleanup
+      glance.url: https://cleanup.w8k.site
+  seerr:
+    image: ghcr.io/seerr-team/seerr:v3
+    init: true
+    container_name: seerr
     environment:
       - LOG_LEVEL=debug
       - TZ=${TZ}
@@ -98,11 +212,23 @@ services:
     ports:
       - 5055:5055
     volumes:
-      - /home/houdini/jellyseerr:/app/config
+      - /home/houdini/seerr:/app/config
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider
+        http://localhost:5055/api/v1/settings/public || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+    security_opt:
+      - no-new-privileges
+    cap_drop:
+      - ALL
     restart: unless-stopped
+    user: "${PUID}:${PGID}"
     labels:
-      glance.name: Jellyseerr
-      glance.icon: sh:jellyseerr
-      glance.url: https://jellyseerr.w8k.site
+      glance.name: Seerr
+      glance.icon: sh:seerr
+      glance.url: https://seerr.w8k.site
       glance.description: Request Management
 networks: {}
