@@ -1,8 +1,8 @@
 package main
 
 import (
-	"os"
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -39,34 +39,34 @@ func TestBuildChartPoints(t *testing.T) {
 			wantLen: 0, wantStep: 0,
 		},
 		{
-			name:      "single value",
-			values:    []float64{42},
-			wantLen:   1, wantStep: 0,
+			name:    "single value",
+			values:  []float64{42},
+			wantLen: 1, wantStep: 0,
 			wantFirst: "0.00,25.00",
 		},
 		{
-			name:      "all equal values",
-			values:    []float64{5, 5, 5},
-			wantLen:   3, wantStep: 50,
+			name:    "all equal values",
+			values:  []float64{5, 5, 5},
+			wantLen: 3, wantStep: 50,
 			wantFirst: "0.00,25.00", wantLast: "100.00,25.00",
 		},
 		{
-			name:      "min and max (two values)",
-			values:    []float64{0, 50},
-			wantLen:   2, wantStep: 100,
+			name:    "min and max (two values)",
+			values:  []float64{0, 50},
+			wantLen: 2, wantStep: 100,
 			// min price → scaled=0 → svgY=50 (bottom); max price → scaled=50 → svgY=0 (top)
 			wantFirst: "0.00,50.00", wantLast: "100.00,0.00",
 		},
 		{
-			name:      "ascending three values",
-			values:    []float64{0, 25, 50},
-			wantLen:   3, wantStep: 50,
+			name:    "ascending three values",
+			values:  []float64{0, 25, 50},
+			wantLen: 3, wantStep: 50,
 			wantFirst: "0.00,50.00", wantLast: "100.00,0.00",
 		},
 		{
-			name:      "descending three values",
-			values:    []float64{50, 25, 0},
-			wantLen:   3, wantStep: 50,
+			name:    "descending three values",
+			values:  []float64{50, 25, 0},
+			wantLen: 3, wantStep: 50,
 			wantFirst: "0.00,0.00", wantLast: "100.00,50.00",
 		},
 	}
@@ -131,22 +131,22 @@ func TestBuildHighlight(t *testing.T) {
 		wantContains string
 	}{
 		{
-			name:      "invalid RFC3339",
-			pts:       pts192,
+			name:         "invalid RFC3339",
+			pts:          pts192,
 			stateTimeStr: "not-a-timestamp",
-			wantEmpty: true,
+			wantEmpty:    true,
 		},
 		{
-			name:      "startIdx before midnight (negative)",
-			pts:       pts192,
+			name:         "startIdx before midnight (negative)",
+			pts:          pts192,
 			stateTimeStr: rfcTime(midnight.Add(-1 * time.Hour)),
-			wantEmpty: true,
+			wantEmpty:    true,
 		},
 		{
-			name:      "startIdx beyond data range",
-			pts:       makePts(10),
+			name:         "startIdx beyond data range",
+			pts:          makePts(10),
 			stateTimeStr: stateAt(10), // idx = 10*4 = 40, but len=10
-			wantEmpty: true,
+			wantEmpty:    true,
 		},
 		{
 			name:         "normal 4-hour window",
