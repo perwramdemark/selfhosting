@@ -1,11 +1,18 @@
 package main
 
 import (
+	"os"
 	"fmt"
 	"strings"
 	"testing"
 	"time"
 )
+
+// The code under test uses time.Local; pin it so results do not depend on the host.
+func TestMain(m *testing.M) {
+	time.Local = time.UTC
+	os.Exit(m.Run())
+}
 
 // fixedNow is a stable reference time used across tests (Monday 2024-06-10 14:30 UTC).
 var fixedNow = time.Date(2024, 6, 10, 14, 30, 0, 0, time.UTC)

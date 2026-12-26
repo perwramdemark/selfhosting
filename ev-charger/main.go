@@ -178,7 +178,7 @@ func snippetHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	req.Header.Add("Content-Type", "application/json")
 	req.Header.Add("Authorization", "Bearer "+token)
-	client := &http.Client{}
+	client := &http.Client{Timeout: 5 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
 		http.Error(w, "Kunde inte hämta data från API", http.StatusInternalServerError)
