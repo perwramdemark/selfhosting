@@ -1,7 +1,7 @@
 services:
   immich-server:
     container_name: immich_server
-    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:?pin a version in .env, e.g. v3}
     volumes:
       - ${UPLOAD_LOCATION}:/data
       - /etc/localtime:/etc/localtime:ro
@@ -28,7 +28,7 @@ services:
       test: redis-cli ping || exit 1
     restart: unless-stopped
     labels:
-      glance.name: Redit
+      glance.name: Redis
       glance.icon: si:redis
       glance.parent: immich
   database:
