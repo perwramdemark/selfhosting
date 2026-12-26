@@ -25,7 +25,7 @@
               collapse-after: 10
               cache: 1h
               feeds:
-                - url: https://freshrss.w8k.site/api/query.php?user=perw8k&t=4yOmrd5bUrMlWsmPO77wl6&f=rss
+                - url: https://freshrss.w8k.site/api/query.php?user=${FRESHRSS_USER}&t=${FRESHRSS_TOKEN}&f=rss
 
         - type: videos
           channels:
