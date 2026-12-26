@@ -1,41 +1,29 @@
 #!/bin/bash
+# Lists which users each running container's processes run as.
+# Uses "docker top" so it also works for images without a ps binary.
 
 RED='\033[0;31m'
+YELLOW='\033[0;33m'
 GREEN='\033[0;32m'
 NC='\033[0m'
 
-echo "--- Smart Process Audit (Column-Aware) ---"
-echo "------------------------------------------"
-
 for container in $(docker ps -q); do
-    name=$(docker inspect --format '{{.Name}}' "$container" | sed 's/\///')
-    
-    # 1. Capture the raw ps output
-    ps_output=$(docker exec "$container" ps aux 2>/dev/null)
-    
-    if [[ -z "$ps_output" ]]; then
-        # Fallback to metadata if ps fails completely
-        metadata_user=$(docker inspect --format '{{.Config.User}}' "$container")
-        if [[ -z "$metadata_user" || "$metadata_user" == "0" || "$metadata_user" == "root" ]]; then
-            echo -e "${RED}[!] WARNING:${NC} ${name} is ROOT (via Metadata)"
-        else
-            echo -e "${GREEN}[✓] SAFE:${NC} ${name} is ${metadata_user} (via Metadata)"
-        fi
+    name=$(docker inspect --format '{{.Name}}' "$container" | sed 's/^\///')
+
+    if ! top=$(docker top "$container" -eo uid,pid,comm 2>/dev/null); then
+        echo -e "${YELLOW}[?] UNKNOWN:${NC} ${name} could not be inspected"
         continue
     fi
 
-    # 2. Find which column 'USER' is in
-    # This handles both (USER PID...) and (PID USER...) formats
-    user_col=$(echo "$ps_output" | head -n 1 | awk '{for(i=1;i<=NF;i++) if($i=="USER") print i}')
-    
-    # 3. Extract all users from that column, excluding headers and root
-    # We also exclude 'ps' and 'awk' processes
-    effective_user=$(echo "$ps_output" | awk -v col="$user_col" 'NR>1 {print $col}' | grep -vE "(root|USER|ps|awk)" | head -n 1)
+    root=$(echo "$top" | awk 'NR>1 && $1==0 {print $3}' | sort -u | paste -sd, -)
+    other=$(echo "$top" | awk 'NR>1 && $1!=0 {print $1}' | sort -u | paste -sd, -)
 
-    # 4. Final Verdict
-    if [[ -z "$effective_user" ]]; then
-        echo -e "${RED}[!] WARNING:${NC} ${name} is truly running as ROOT."
+    if [ -z "$root" ]; then
+        echo -e "${GREEN}[✓] SAFE:${NC} ${name} runs as uid ${other}"
+    elif [ -z "$other" ]; then
+        echo -e "${RED}[!] ROOT:${NC} ${name} runs only as root (${root})"
     else
-        echo -e "${GREEN}[✓] SAFE:${NC} ${name} app is running as: ${effective_user}"
+        # Normal for LinuxServer.io images: s6 is root, the app should not be
+        echo -e "${YELLOW}[~] MIXED:${NC} ${name} root: ${root}; other uids: ${other}"
     fi
 done

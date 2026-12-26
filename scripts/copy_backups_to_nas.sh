@@ -6,12 +6,22 @@ NTFY_TOPIC="https://ntfy.w8k.site/scripts"
 # home directory for scripts
 HOME_DIR=/home/houdini/scripts
 
+# Optional: NTFY_TOKEN. Not committed.
+[ -f "$HOME_DIR/.env" ] && source "$HOME_DIR/.env"
+
+notify() {
+  local auth=()
+  [ -n "$NTFY_TOKEN" ] && auth=(-H "Authorization: Bearer $NTFY_TOKEN")
+  curl -sS -m 10 -o /dev/null "${auth[@]}" -d "$1" "$NTFY_TOPIC"
+}
+
 # List of source directories
 SOURCE_DIRS=(
   "/home/houdini/bazarr/backup"
   "/home/houdini/radarr/Backups"
   "/home/houdini/sonarr/Backups"
   "/home/houdini/prowlarr/Backups"
+  "/home/houdini/lidarr/config/Backups"
   "/srv/dev-disk-by-uuid-0690e9fe-6a27-4996-832c-be833cab6446/immich/backups"
 )
 
@@ -22,7 +32,7 @@ DEST_DIR="/srv/dev-disk-by-uuid-0690e9fe-6a27-4996-832c-be833cab6446/houdini/bac
 if [ ! -d "$DEST_DIR" ]; then
   ERROR_MSG="Destination directory $DEST_DIR does not exist. Backup aborted."
   echo "$(date): $ERROR_MSG" >> $HOME_DIR/backup_copy.log
-  curl -sS -o /dev/null -X POST "$NTFY_TOPIC" -d "❌ Error when trying to copy backups on houdini $ERROR_MSG"
+  notify "❌ Error when trying to copy backups on houdini $ERROR_MSG"
   exit 1
 fi
 
@@ -31,7 +41,9 @@ ERRORS=()
 
 for SRC in "${SOURCE_DIRS[@]}"; do
   if [ -d "$SRC" ]; then
-    APP_NAME=$(basename "$(dirname "$SRC")")
+    # lidarr keeps its data one level down, in lidarr/config
+    APP_DIR=$(dirname "$SRC")
+    APP_NAME=$(basename "${APP_DIR%/config}")
     APP_DEST="$DEST_DIR/$APP_NAME"
 
     mkdir -p "$APP_DEST"
@@ -66,8 +78,8 @@ done
 
 # Notify via ntfy
 if [ ${#ERRORS[@]} -eq 0 ]; then
-  curl -sS -o /dev/null -X POST "$NTFY_TOPIC" -d "✅ Houdini backups copied successfully to NAS drives."
+  notify "✅ Houdini backups copied successfully to NAS drives."
 else
   MSG=$(printf "❌ Backup issues when running backup from houdini:\n\n%s\n" "$(printf '%s\n' "${ERRORS[@]}")")
-  curl -sS -o /dev/null -X POST "$NTFY_TOPIC" -d "${MSG}"
+  notify "${MSG}"
 fi
