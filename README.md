@@ -147,6 +147,12 @@ This repository documents the containers running in my personal homelab. It incl
 
 ---
 
+## 💾 Backups
+
+Data is collected on houdini's NAS disk every night and copied to a second machine. See **[BACKUP.md](BACKUP.md)** for a diagram, the schedule and how to restore.
+
+---
+
 ## 📁 Notes
 
 * All services are designed to be accessible securely and locally.
