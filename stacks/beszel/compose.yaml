@@ -11,6 +11,7 @@ services:
     environment:
       # Set to true in .env once login via Pocket ID is confirmed to work
       DISABLE_PASSWORD_AUTH: ${BESZEL_DISABLE_PASSWORD_AUTH:-false}
+      OAUTH_DISABLE_POPUP: "true"
       USER_CREATION: "true"
       SHARE_ALL_SYSTEMS: "true"
     healthcheck:
