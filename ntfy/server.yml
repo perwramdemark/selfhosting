@@ -8,3 +8,7 @@ upstream-base-url: "https://ntfy.sh"
 # Private instance: only users and tokens created with the ntfy CLI have access
 auth-file: "/etc/ntfy/user.db"
 auth-default-access: "deny-all"
+
+# Show a login page in the web app and require it; sign-up stays disabled
+enable-login: true
+require-login: true
