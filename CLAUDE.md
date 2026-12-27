@@ -76,5 +76,6 @@ All scripts assume they run on houdini and use ntfy for completion/failure notif
 - `audit_containers.sh` — reports which users container processes run as
 - `copy_backups_to_nas.sh` — copies app backup dirs to the NAS mount at `/srv/dev-disk-by-uuid-…`
 - `sync_immich_to_nas.sh` — root cron job; pulls Immich (running on copperfield) to the NAS disk, from where OMV's Rsnapshot and Rsync jobs copy it to dumbledore
+- `sync_paperless_to_nas.sh` — root cron job; exports Paperless on copperfield and pulls the export to the NAS disk
 - `ntfy-ssh-login.sh` — notifies on SSH login (run by `pam_exec` from `/etc/pam.d/sshd`)
 - `syncdropbox.sh` / `syncgoogledrive.sh` — rclone sync wrappers
