@@ -72,6 +72,8 @@ HA_TOKEN=<token> ./ev-charger
 
 ## Scripts
 
+The backup scripts are one part of a longer chain that also involves OMV jobs. `BACKUP.md` describes it; update that file when a backup script, its schedule or its paths change.
+
 All scripts assume they run on houdini and use ntfy for completion/failure notifications. Key scripts:
 - `audit_containers.sh` — reports which users container processes run as
 - `copy_backups_to_nas.sh` — copies app backup dirs to the NAS mount at `/srv/dev-disk-by-uuid-…`
