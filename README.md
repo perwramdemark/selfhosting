@@ -16,10 +16,10 @@ This repository documents the containers running in my personal homelab. It incl
 * **Image**: `louislam/dockge`
 * **Purpose**: A web-based Docker Compose stack manager. Helps visualize and control multiple Docker stacks easily.
 
-### **[Diun](https://crazymax.dev/diun/)**
+### **[Tugtainer](https://github.com/quenary/tugtainer)**
 
-* **Image**: `crazymax/diun`
-* **Purpose**: Docker image update notifier. Sends alerts when container images are updated.
+* **Image**: `ghcr.io/quenary/tugtainer`
+* **Purpose**: Checks for and applies container image updates.
 
 ### **[Cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/)**
 
@@ -34,6 +34,26 @@ This repository documents the containers running in my personal homelab. It incl
 
 * **Image**: `adguard/adguardhome`
 * **Purpose**: DNS-level ad and tracker blocking. Acts as a local DNS server and provides privacy filtering.
+
+### **[AdGuard Home sync](https://github.com/bakito/adguardhome-sync)**
+
+* **Image**: `lscr.io/linuxserver/adguardhome-sync`
+* **Purpose**: Replicates the AdGuard Home configuration to a second instance.
+
+### **[Pocket ID](https://pocket-id.org/)**
+
+* **Image**: `ghcr.io/pocket-id/pocket-id`
+* **Purpose**: OIDC provider with passkey login.
+
+### **[Tinyauth](https://github.com/steveiliop56/tinyauth)**
+
+* **Image**: `ghcr.io/steveiliop56/tinyauth`
+* **Purpose**: Login gate in front of proxied services, using Pocket ID.
+
+### **[Tailscale](https://tailscale.com/)**
+
+* **Image**: `tailscale/tailscale`
+* **Purpose**: VPN mesh client and subnet router.
 
 ---
 
@@ -53,7 +73,7 @@ This repository documents the containers running in my personal homelab. It incl
 * **Image**: `henrygd/beszel` & `henrygd/beszel-agent`
 * **Purpose**: Monitoring tool for all your servers and docker containers. Great graphs!
 
-### **[Uptime Kume](https://uptime.kuma.pet)**
+### **[Uptime Kuma](https://uptime.kuma.pet)**
 
 * **Image**: `louislam/uptime-kuma`
 * **Purpose**: Self-hosted monitoring tool with great abilities for notifications and alerting.
@@ -67,9 +87,19 @@ This repository documents the containers running in my personal homelab. It incl
 * **Image**: `jellyfin/jellyfin`
 * **Purpose**: Media server for streaming movies, TV shows, music, and more.
 
-### **[Jellyseerr](https://github.com/Fallenbagel/jellyseerr)**
+### **[Immich](https://immich.app/)**
 
-* **Image**: `fallenbagel/jellyseerr`
+* **Image**: `ghcr.io/immich-app/immich-server`
+* **Purpose**: Photo and video management.
+
+### **[Calibre-Web](https://github.com/janeczku/calibre-web)**
+
+* **Image**: `lscr.io/linuxserver/calibre-web`
+* **Purpose**: E-book library.
+
+### **[Seerr](https://github.com/seerr-team/seerr)**
+
+* **Image**: `ghcr.io/seerr-team/seerr`
 * **Purpose**: Request management for Jellyfin users. Allows family/friends to request new content.
 
 ### **[Radarr](https://radarr.video/)**
@@ -92,11 +122,6 @@ This repository documents the containers running in my personal homelab. It incl
 * **Image**: `lscr.io/linuxserver/prowlarr`
 * **Purpose**: Indexer manager that integrates with Radarr, Sonarr, and others.
 
-### **[Readarr](https://readarr.com/)**
-
-* **Image**: `lscr.io/linuxserver/readarr:develop`
-* **Purpose**: Manages and automates downloading of ebooks and audiobooks.
-
 ### **[Transmission with OpenVPN](https://github.com/haugene/docker-transmission-openvpn)**
 
 * **Image**: `haugene/transmission-openvpn`
@@ -115,10 +140,10 @@ This repository documents the containers running in my personal homelab. It incl
 
 ## 📊 Dashboard
 
-### **[Homarr](https://github.com/ajnart/homarr)**
+### **[Glance](https://github.com/glanceapp/glance)**
 
-* **Image**: `ghcr.io/ajnart/homarr`
-* **Purpose**: A sleek and customizable homepage/dashboard to access and organize all homelab services.
+* **Image**: `glanceapp/glance`
+* **Purpose**: Dashboard for all services, configured in `glance/config/`.
 
 ---
 
@@ -126,6 +151,6 @@ This repository documents the containers running in my personal homelab. It incl
 
 * All services are designed to be accessible securely and locally.
 * Port mappings are configured to avoid conflicts and expose services as needed.
-* Services are monitored and auto-updated where supported (e.g., via Diun or Watchtower if used).
+* Copy `.env.example` to `.env` in each stack, and in `scripts/`, and fill in the values.
 
 ---

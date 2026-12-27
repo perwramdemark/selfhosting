@@ -69,22 +69,8 @@
           </div>
           {{ $dateStr := $lastDate }}
           {{ if and $dateStr (ne $dateStr "N/A") (ge (len $dateStr) 16) }}
-            {{ $year := slice $dateStr 0 4 }}
-            {{ $month := slice $dateStr 5 7 }}
-            {{ $day := slice $dateStr 8 10 }}
-            {{ $hour := slice $dateStr 11 13 }}
-            {{ $minute := slice $dateStr 14 16 }}
-            {{ $timedhour := slice $dateStr 11 13 }}
-            {{/*Adjust the time to the one that reflects yours timezone. Delete/Add if you need*/}}
-            {{ if eq $hour "11" }}{{ $timedhour = "13" }}{{ end }} {{/* Eg. a match in my timezone start at 12. But in UTC time is 11. Ik is very rudimental but I can't find other solution */}}
-            {{ if eq $hour "14" }}{{ $timedhour = "16" }}{{ end }}
-            {{ if eq $hour "15" }}{{ $timedhour = "17" }}{{ end }}
-            {{ if eq $hour "16" }}{{ $timedhour = "18" }}{{ end }}
-            {{ if eq $hour "17" }}{{ $timedhour = "19" }}{{ end }}
-            {{ if eq $hour "19" }}{{ $timedhour = "21" }}{{ end }}
-            {{ if eq $hour "20" }}{{ $timedhour = "22" }}{{ end }}
             <div style="size-h5">
-              {{ $year }}-{{ $month }}-{{ $day }} {{ $timedhour }}:{{ $minute }}
+              {{ (parseTime "rfc3339" $dateStr).Local.Format "2006-01-02 15:04" }}
             </div>
           {{ else if $dateStr }}
             {{/* Fallback if date string is not in expected format */}}
@@ -148,20 +134,6 @@
           </div>
           {{ $dateStr := $liveDate }}
           {{ if and $dateStr (ne $dateStr "N/A") (ge (len $dateStr) 16) }}
-            {{ $year := slice $dateStr 0 4 }}
-            {{ $month := slice $dateStr 5 7 }}
-            {{ $day := slice $dateStr 8 10 }}
-            {{ $hour := slice $dateStr 11 13 }}
-            {{ $minute := slice $dateStr 14 16 }}
-            {{ $timedhour := slice $dateStr 11 13 }}
-            {{/*Adjust the time to the one that reflects yours timezone. Delete/Add if you need*/}}
-            {{ if eq $hour "11" }}{{ $timedhour = "13" }}{{ end }} {{/* Eg. a match in my timezone start at 12. But in UTC time is 11. Ik is very rudimental but i can't find other solution */}}
-            {{ if eq $hour "14" }}{{ $timedhour = "16" }}{{ end }}
-            {{ if eq $hour "15" }}{{ $timedhour = "17" }}{{ end }}
-            {{ if eq $hour "16" }}{{ $timedhour = "18" }}{{ end }}
-            {{ if eq $hour "17" }}{{ $timedhour = "19" }}{{ end }}
-            {{ if eq $hour "19" }}{{ $timedhour = "21" }}{{ end }}
-            {{ if eq $hour "20" }}{{ $timedhour = "22" }}{{ end }}
             <div style="font-size: 13px;">
               <p class="color-highlight">
                 <span>Live, started</span>
@@ -214,21 +186,8 @@
           </div>
           {{ $dateStr := $nextDate }}
           {{ if and $dateStr (ne $dateStr "N/A") (ge (len $dateStr) 16) }}
-            {{ $year := slice $dateStr 0 4 }}
-            {{ $month := slice $dateStr 5 7 }}
-            {{ $day := slice $dateStr 8 10 }}
-            {{ $hour := slice $dateStr 11 13 }}
-            {{ $minute := slice $dateStr 14 16 }}
-            {{ $timedhour := slice $dateStr 11 13 }}
-            {{/*Adjust the time to the one that reflects yours timezone. Delete/Add if you need*/}}
-            {{ if eq $hour "11" }}{{ $timedhour = "13" }}{{ end }} {{/* Eg. a match in my timezone start at 12. But in UTC time is 11. Ik is very rudimental but i can't find other solution */}}
-            {{ if eq $hour "14" }}{{ $timedhour = "16" }}{{ end }}
-            {{ if eq $hour "16" }}{{ $timedhour = "18" }}{{ end }}
-            {{ if eq $hour "17" }}{{ $timedhour = "19" }}{{ end }}
-            {{ if eq $hour "19" }}{{ $timedhour = "21" }}{{ end }}
-            {{ if eq $hour "20" }}{{ $timedhour = "22" }}{{ end }}
             <div style="size-h5">
-              {{ $year }}-{{ $month }}-{{ $day }} {{ $timedhour }}:{{ $minute }}
+              {{ (parseTime "rfc3339" $dateStr).Local.Format "2006-01-02 15:04" }}
               <span>Live</span>
               {{ $datetime := $dateStr}}
               <span

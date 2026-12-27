@@ -8,6 +8,11 @@ services:
     volumes:
       - /home/houdini/beszel/beszel_data:/beszel_data
       - /home/houdini/beszel/beszel_socket:/beszel_socket
+    environment:
+      # Set to true in .env once login via Pocket ID is confirmed to work
+      DISABLE_PASSWORD_AUTH: ${BESZEL_DISABLE_PASSWORD_AUTH:-false}
+      USER_CREATION: "true"
+      SHARE_ALL_SYSTEMS: "true"
     healthcheck:
       test: ["CMD", "/beszel", "health", "--url", "http://localhost:8090"]
       start_period: 5s
@@ -38,9 +43,6 @@ services:
       - /srv/dev-disk-by-uuid-0690e9fe-6a27-4996-832c-be833cab6446/.beszel:/extra-filesystems/md0:ro
     environment:
       LISTEN: /beszel_socket/beszel.sock
-      DISABLE_PASSWORD_AUTH: true
-      USER_CREATION: true
-      SHARE_ALL_SYSTEMS: true
       KEY: ${KEY}
     labels:
       glance.parent: beszel

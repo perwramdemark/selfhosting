@@ -8,7 +8,7 @@ services:
       - /home/houdini/crosspoint-sync:/data
     environment:
       LISTEN_ADDRESS: "::"
-      REGISTRATION_DISABLED: "false"
+      REGISTRATION_DISABLED: "true"
       TRUST_PROXY: "true"
       TOKEN_ENC_KEY: ${TOKEN_ENC_KEY}
       LIBRARY_OPDS_URL: https://ebooks.w8k.site/opds

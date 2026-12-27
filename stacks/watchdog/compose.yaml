@@ -9,6 +9,8 @@ services:
       - "992"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock # Krävs för att kontrollera Docker
+    environment:
+      - NTFY_TOKEN=${NTFY_TOKEN:-}
     command:
       - transmission-openvpn
     restart: unless-stopped

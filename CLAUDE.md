@@ -10,7 +10,7 @@ The external domain is `w8k.site`. Services are exposed via Cloudflare Tunnel �
 
 ## Repository layout
 
-- `stacks/` — one `compose.yaml` per service or logical group (e.g. `servarr/` bundles Radarr, Sonarr, Lidarr, Bazarr, Prowlarr, Jellyseerr)
+- `stacks/` — one `compose.yaml` per service or logical group (e.g. `servarr/` bundles Radarr, Sonarr, Lidarr, Bazarr, Prowlarr, Unpackerr, Cleanuparr, Seerr)
 - `stacks/common-security.yml` / `stacks/common-security-lsio.yml` — shared hardening blueprints (see below)
 - `glance/config/` — Glance dashboard YAML split into `glance.yml` (entrypoint), `home.yml`, `news.yml`, `bookmarks.yml` via `$include`
 - `ev-charger/` — Go microservice that serves an HTML widget for the Glance dashboard, pulling EV charging start time and Nordpool electricity prices from Home Assistant
@@ -22,7 +22,7 @@ The external domain is `w8k.site`. Services are exposed via Cloudflare Tunnel �
 
 ### Container hardening blueprints
 
-Every stack `extends` one of two shared blueprints:
+Two shared blueprints exist. Only `adguard`, `calibre-web` and `watchdog` use them so far:
 
 ```yaml
 extends:
@@ -34,7 +34,7 @@ extends:
   service: hardened-blueprint
 ```
 
-Both set `TZ=Europe/Stockholm` and cap log files at 10 MB / 3 rotations. Apply the appropriate one when adding a new stack.
+Neither drops capabilities or sets `no-new-privileges`. Both set `TZ=Europe/Stockholm` and cap log files at 10 MB / 3 rotations. Apply the appropriate one when adding a new stack.
 
 ### Glance dashboard labels
 
@@ -52,7 +52,7 @@ Child containers (e.g. Postgres, Redis) use `glance.parent: <parent-glance-id>` 
 
 ### Secrets and .env files
 
-Sensitive values are never committed. Stacks reference them via `env_file: .env` or `${VAR}` substitution. The repo's `.gitignore` excludes `secrets.env`, `.env`, `*.key`, and all `data/` directories.
+Sensitive values are never committed. Each stack has a `.env.example` listing the variables it needs; scripts read `scripts/.env`. Stacks reference them via `env_file: .env` or `${VAR}` substitution. The repo's `.gitignore` excludes `secrets.env`, `.env`, `*.key`, and all `data/` directories.
 
 ## ev-charger service
 
@@ -68,13 +68,12 @@ go build -o ev-charger .
 HA_TOKEN=<token> ./ev-charger
 ```
 
-The stack in `stacks/ev-charger-start-time/compose.yml` builds from this directory.
+`stacks/ev-charger-start-time/compose.yml` runs the image `ev-server`; build it first with `docker build -t ev-server ev-charger`.
 
 ## Scripts
 
 All scripts assume they run on houdini and use ntfy for completion/failure notifications. Key scripts:
-- `audit_containers.sh` — checks that no container runs as root
+- `audit_containers.sh` — reports which users container processes run as
 - `copy_backups_to_nas.sh` — copies app backup dirs to the NAS mount at `/srv/dev-disk-by-uuid-…`
-- `ntfy-ssh-login.sh` — notifies on SSH login (drop in `/etc/profile.d/`)
-- `paperless_document_exporter.sh` — triggers Paperless-ngx document export
+- `ntfy-ssh-login.sh` — notifies on SSH login (run by `pam_exec` from `/etc/pam.d/sshd`)
 - `syncdropbox.sh` / `syncgoogledrive.sh` — rclone sync wrappers

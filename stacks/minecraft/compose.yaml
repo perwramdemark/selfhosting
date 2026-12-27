@@ -2,6 +2,7 @@ services:
   mc:
     image: itzg/minecraft-server:latest
     container_name: minecraft
+    restart: unless-stopped
     tty: true
     stdin_open: true
     ports:
