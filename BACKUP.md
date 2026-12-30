@@ -99,8 +99,8 @@ A green check is not proof that a restore works. Try one now and then.
 You need the **restic repository password**. Without it the backups cannot be read, so keep it somewhere
 other than on these three hosts.
 
-In Backrest, open the plan, pick a snapshot, browse to the files and restore them to a temporary folder.
-`/userdata/backrest/restore` is excluded from the backups and works well for this.
+In Backrest, open the plan, pick a snapshot, browse to the files and restore them to `/restore`.
+The files end up in `backrest/restore` in the home folder on the host. `/userdata` is read-only.
 
 - **Immich:** put the files back in Immich's library folder, then restore the database dump by following
   [Immich's guide](https://docs.immich.app/administration/backup-and-restore). Use the version in the dump's file name.
