@@ -61,3 +61,4 @@ glance/Dockerfile
 *.sqlite3-shm
 *.sqlite3-wal
 logs/
+/backrest/

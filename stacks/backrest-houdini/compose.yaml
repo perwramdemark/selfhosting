@@ -1,0 +1,37 @@
+services:
+  backrest:
+    image: ghcr.io/garethgeorge/backrest:latest
+    container_name: backrest
+    hostname: houdini
+    restart: unless-stopped
+    ports:
+      - 9898:9898
+    environment:
+      - BACKREST_DATA=/data
+      - BACKREST_CONFIG=/config/config.json
+      - XDG_CACHE_HOME=/cache
+      - TMPDIR=/tmp
+      - TZ=Europe/Stockholm
+    volumes:
+      - /home/houdini/backrest/config:/config
+      - backrest_data:/data
+      - backrest_cache:/cache
+      - backrest_tmp:/tmp
+      - /home/houdini/backrest/restore:/restore
+      - /home/houdini:/userdata:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9898/"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    labels:
+      glance.name: Backrest
+      glance.icon: sh:backrest
+      glance.url: https://backrest-houdini.w8k.site
+      glance.description: Restic backups to dumbledore
+
+volumes:
+  backrest_data:
+  backrest_cache:
+  backrest_tmp:
