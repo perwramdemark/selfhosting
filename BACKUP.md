@@ -13,27 +13,38 @@ houdini and copperfield each run [Backrest](https://github.com/garethgeorge/back
 
 ```mermaid
 flowchart LR
-    subgraph copper["copperfield"]
-        dumps["02:00 Immich database dump<br/>03:00 Paperless export"]
-        backrest2["Backrest"]
+    subgraph cloud["Cloud"]
+        gdrive["Google Drive"]
+        dropbox["Dropbox"]
     end
 
     subgraph houdini["houdini"]
-        apps["App folders<br/>and .env files"]
+        nas["Copies on<br/>the NAS disk"]
+        apps1["App folders<br/>and .env files"]
         backrest1["Backrest"]
-        nas["Dropbox and Google Drive<br/>on the NAS disk"]
     end
 
-    cloud["Dropbox<br/>Google Drive"]
-    dumbledore[("dumbledore<br/>one restic repo per host")]
+    subgraph copperfield["copperfield"]
+        dumps["02:00 Immich dump<br/>03:00 Paperless export"]
+        apps2["App folders<br/>and .env files"]
+        backrest2["Backrest"]
+    end
 
-    dumps --> backrest2
-    backrest2 -->|03:30| dumbledore
-    apps --> backrest1
-    backrest1 -->|04:30 apps<br/>04:45 cloud drives| dumbledore
-    cloud -->|04:00 rclone| nas
-    nas --> backrest1
-    dumbledore -->|Home Assistant's own backup| cloud
+    subgraph dumbledore["dumbledore"]
+        rest[("Restic Server<br/>one repo per host")]
+        ha["Home Assistant"]
+    end
+
+    gdrive -->|04:05 rclone| nas
+    dropbox -->|04:00 rclone| nas
+    nas -->|04:45 cloud-apps| backrest1
+    apps1 -->|04:30 docker-apps| backrest1
+    dumps --> apps2
+    apps2 -->|03:30 docker-apps| backrest2
+    backrest1 ~~~ ha
+    backrest1 --> rest
+    backrest2 --> rest
+    ha -->|own backup, via add-on| gdrive
 ```
 
 ## Nightly schedule
