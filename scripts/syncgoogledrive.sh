@@ -1,19 +1,53 @@
 #!/bin/bash
+# Fetches Google Drive to the NAS disk. Backrest then backs it up to dumbledore,
+# and restic keeps the older versions.
+# Run from houdini's crontab, before Backrest starts at 04:30.
+#
+# Optional settings in /home/houdini/scripts/.env (not committed):
+#   NTFY_TOKEN
+#     Token for sending the result to ntfy.
+#   KUMA_PUSH_URL_SYNCGOOGLEDRIVE
+#     Address of a push monitor in Uptime Kuma. It is called only after a
+#     successful sync. If no call arrives in time, Kuma raises the alarm,
+#     even if this script never started.
+#     Put the address in quotes, because it contains "&".
 
-# Provides KUMA_PUSH_GOOGLEDRIVE (Uptime Kuma push token). Not committed.
-source /home/houdini/scripts/.env
-
+SCRIPTS=/home/houdini/scripts
 NAS=/srv/dev-disk-by-uuid-0690e9fe-6a27-4996-832c-be833cab6446
-PUSH_URL="http://houdini:3001/api/push/${KUMA_PUSH_GOOGLEDRIVE:?not set in scripts/.env}"
+LOG="$SCRIPTS/rclone.log"
+NTFY_TOPIC="https://ntfy.w8k.site/scripts"
 
-# Files deleted or overwritten by the sync are moved to --backup-dir.
-# The sync aborts if it would delete more than --max-delete files.
-if /usr/bin/rclone sync mygoogledrive:/ "$NAS/GoogleDrive" \
-  --backup-dir "$NAS/rclone-deleted/GoogleDrive/$(date +%F)" \
-  --max-delete 500 \
-  --log-file=/home/houdini/scripts/rclone.log --log-level NOTICE; then
-  curl -sS -m 10 -o /dev/null "$PUSH_URL?status=up&msg=OK&ping="
-else
-  curl -sS -m 10 -o /dev/null "$PUSH_URL?status=down&msg=Sync%20NOK&ping="
+# Optional settings, see the top of this file
+[ -f "$SCRIPTS/.env" ] && source "$SCRIPTS/.env"
+
+notify() {
+  local headers=(-H "Tags: houdini")
+  [ -n "$NTFY_TOKEN" ] && headers+=(-H "Authorization: Bearer $NTFY_TOKEN")
+  curl -fsS -m 10 -o /dev/null "${headers[@]}" -d "$1" "$NTFY_TOPIC"
+}
+
+fail() {
+  echo "$(date): ERROR Google Drive: $1" | tee -a "$LOG" >&2
+  notify "❌ Google Drive sync: $1"
   exit 1
-fi
+}
+
+# Never write to the system disk if the NAS disk is not mounted
+mountpoint -q "$NAS" || fail "the NAS disk is not mounted"
+
+# Only one run at a time
+exec 9<"$0"
+flock -n 9 || fail "the previous run is still going"
+
+# Aborts if it would delete more than --max-delete files.
+# Home Assistant's own backups are skipped, they stay in Google Drive.
+/usr/bin/rclone sync mygoogledrive:/ "$NAS/GoogleDrive" \
+  --exclude "/Home Assistant Snapshots/**" \
+  --max-delete 500 \
+  --log-file="$LOG" --log-level NOTICE \
+  || fail "rclone failed, see $LOG"
+
+echo "$(date): Google Drive OK"
+notify "✅ Google Drive synced to the NAS disk."
+[ -n "$KUMA_PUSH_URL_SYNCGOOGLEDRIVE" ] && curl -fsS -m 10 -o /dev/null "$KUMA_PUSH_URL_SYNCGOOGLEDRIVE"
+exit 0
