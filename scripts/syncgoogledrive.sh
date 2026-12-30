@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fetches Google Drive to the NAS disk. Backrest then backs it up to dumbledore,
 # and restic keeps the older versions.
-# Run from houdini's crontab, before Backrest starts its cloud-drives plan at 04:45.
+# Run from houdini's crontab, before Backrest starts its cloud-apps plan at 04:45.
 #
 # Optional settings in /home/houdini/scripts/.env (not committed):
 #   NTFY_TOKEN
@@ -40,9 +40,8 @@ exec 9<"$0"
 flock -n 9 || fail "the previous run is still going"
 
 # Aborts if it would delete more than --max-delete files.
-# Home Assistant's own backups are skipped, they stay in Google Drive.
+# If several files have the same name, only one of them is fetched.
 /usr/bin/rclone sync mygoogledrive:/ "$NAS/GoogleDrive" \
-  --exclude "/Home Assistant Snapshots/**" \
   --max-delete 500 \
   --log-file="$LOG" --log-level NOTICE \
   || fail "rclone failed, see $LOG"

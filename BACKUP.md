@@ -46,7 +46,7 @@ flowchart LR
 | 04:00 | `syncdropbox.sh` | `houdini`'s crontab | Fetches Dropbox to the NAS disk |
 | 04:05 | `syncgoogledrive.sh` | `houdini`'s crontab | Fetches Google Drive to the NAS disk |
 | 04:30 | Plan `docker-apps` | Backrest on houdini | Backs up `/home/houdini` to dumbledore |
-| 04:45 | Plan `cloud-drives` | Backrest on houdini | Backs up Dropbox and Google Drive to dumbledore |
+| 04:45 | Plan `cloud-apps` | Backrest on houdini | Backs up Dropbox and Google Drive to dumbledore |
 
 The order matters: Backrest must start after the dump, the export and the syncs are done.
 
@@ -55,11 +55,12 @@ older versions, restic does that. The cloud drives have their own plan, because 
 would leave out files such as `*.log` from Dropbox too.
 
 **Home Assistant** on dumbledore has its own backup. An add-on sends it to Google Drive, in the folder
-`Home Assistant Snapshots`. `syncgoogledrive.sh` skips that folder.
+`Home Assistant Snapshots`. It is fetched together with the rest of Google Drive. If several
+backups have the same name, only one of them is fetched. All of them remain in Google Drive.
 
 ## What is left out
 
-Backrest sees each home folder as `/userdata`, and Dropbox and Google Drive as `/nas/Dropbox` and `/nas/GoogleDrive`. These are excluded in the `docker-apps` plans. `cloud-drives` has no exclusions:
+Backrest sees each home folder as `/userdata`, and Dropbox and Google Drive as `/nas/Dropbox` and `/nas/GoogleDrive`. These are excluded in the `docker-apps` plans. `cloud-apps` has no exclusions:
 
 | Host | Excluded | Why |
 |---|---|---|
@@ -112,4 +113,5 @@ The files end up in `backrest/restore` in the home folder on the host. `/userdat
 - **Bazarr:** System → Backups in the app.
 - **Other apps:** stop the container, put its folder back and start it again.
 - **Dropbox, Google Drive:** restore the files and upload them again. Files put back only on the NAS disk are removed by the next sync.
-- **Home Assistant:** restore the backup from Google Drive with the add-on. If it is encrypted, you need its password.
+- **Home Assistant:** restore the backup from Google Drive with the add-on. If that is not possible, use the
+  copy in `GoogleDrive/Home Assistant Snapshots` on the NAS disk, or an older version from restic. If it is encrypted, you need its password.
