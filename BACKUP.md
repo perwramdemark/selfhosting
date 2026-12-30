@@ -13,38 +13,47 @@ houdini and copperfield each run [Backrest](https://github.com/garethgeorge/back
 
 ```mermaid
 flowchart LR
-    subgraph cloud["Cloud"]
+    subgraph cloud["Internet"]
         gdrive["Google Drive"]
         dropbox["Dropbox"]
     end
 
-    subgraph houdini["houdini"]
-        nas["Copies on<br/>the NAS disk"]
-        apps1["App folders<br/>and .env files"]
-        backrest1["Backrest"]
+    subgraph home["Home network"]
+        fw{{"🔥 Firewall"}}
+
+        subgraph houdini["houdini"]
+            nas["Copies on<br/>the NAS disk"]
+            apps1["App folders<br/>and .env files"]
+            backrest1["Backrest"]
+        end
+
+        subgraph copperfield["copperfield"]
+            dumps["02:00 Immich dump<br/>03:00 Paperless export"]
+            apps2["App folders<br/>and .env files"]
+            backrest2["Backrest"]
+        end
+
+        subgraph dumbledore["dumbledore"]
+            rest[("Restic Server<br/>one repo per host")]
+            ha["Home Assistant"]
+        end
     end
 
-    subgraph copperfield["copperfield"]
-        dumps["02:00 Immich dump<br/>03:00 Paperless export"]
-        apps2["App folders<br/>and .env files"]
-        backrest2["Backrest"]
-    end
-
-    subgraph dumbledore["dumbledore"]
-        rest[("Restic Server<br/>one repo per host")]
-        ha["Home Assistant"]
-    end
-
-    gdrive -->|04:05 rclone| nas
-    dropbox -->|04:00 rclone| nas
+    gdrive -->|04:05 rclone| fw
+    dropbox -->|04:00 rclone| fw
+    fw --> nas
     nas -->|04:45 cloud-apps| backrest1
     apps1 -->|04:30 docker-apps| backrest1
     dumps --> apps2
     apps2 -->|03:30 docker-apps| backrest2
-    backrest1 ~~~ ha
     backrest1 --> rest
+    backrest1 ~~~ ha
     backrest2 --> rest
-    ha -->|own backup, via add-on| gdrive
+    ha -->|own backup, via add-on| fw
+    fw -->|Home Assistant backup| gdrive
+
+    style home fill:transparent,stroke:#3fb950,stroke-width:2px,stroke-dasharray:6 4
+    style fw stroke:#f85149,stroke-width:2px
 ```
 
 ## Nightly schedule
