@@ -81,4 +81,5 @@ Scripts in `scripts/` run on houdini, and those in `copperfield/scripts/` run on
 - `audit_containers.sh` — reports which users container processes run as
 - `ntfy-ssh-login.sh` — notifies on SSH login (run by `pam_exec` from `/etc/pam.d/sshd`)
 - `syncdropbox.sh` / `syncgoogledrive.sh` — fetch the cloud drives to the NAS disk with rclone, before Backrest's nightly run
+- `export_databases.sh` — copies all SQLite databases to `db-dumps/` before Backrest's nightly run. Runs as root on **both** hosts; install the same file on copperfield
 - `copperfield/scripts/export_paperless.sh` — exports Paperless before Backrest's nightly run
