@@ -15,7 +15,8 @@ The external domain is `w8k.site`. Services are exposed via Cloudflare Tunnel �
 - `glance/config/` — Glance dashboard YAML split into `glance.yml` (entrypoint), `home.yml`, `news.yml`, `bookmarks.yml` via `$include`
 - `ev-charger/` — Go microservice that serves an HTML widget for the Glance dashboard, pulling EV charging start time and Nordpool electricity prices from Home Assistant
 - `watchdog/` — Bash script + Dockerfile that polls a named container and restarts it via `docker start`, notifying via ntfy
-- `scripts/` — maintenance scripts run as cron jobs on houdini; all send notifications via ntfy at `https://ntfy.w8k.site/scripts`
+- `copperfield/` — files for the second host, **copperfield**, which runs Immich and Paperless
+- `scripts/` — maintenance scripts run as cron jobs on houdini; most send notifications via ntfy at `https://ntfy.w8k.site/scripts`
 - Top-level service dirs (`adguard/`, `glance/`, `ntfy/`, etc.) — config files that are bind-mounted into containers; `data/` subdirs are gitignored
 
 ## Conventions
@@ -72,12 +73,12 @@ HA_TOKEN=<token> ./ev-charger
 
 ## Scripts
 
-The backup scripts are one part of a longer chain that also involves OMV jobs. `BACKUP.md` describes it; update that file when a backup script, its schedule or its paths change.
+Backups run in Backrest (restic) on houdini and copperfield and go to dumbledore. `BACKUP.md` describes it; update that file when a backup script, plan, schedule or path changes.
 
-All scripts assume they run on houdini and use ntfy for completion/failure notifications. Key scripts:
+Crontab entries only call `.sh` files in the `scripts` folder, never inline commands.
+
+Scripts in `scripts/` run on houdini, and those in `copperfield/scripts/` run on copperfield (installed in `/home/copperfield/scripts/`). Most use ntfy for completion/failure notifications. Key scripts:
 - `audit_containers.sh` — reports which users container processes run as
-- `copy_backups_to_nas.sh` — copies app backup dirs to the NAS mount at `/srv/dev-disk-by-uuid-…`
-- `sync_immich_to_nas.sh` — root cron job; pulls Immich (running on copperfield) to the NAS disk, from where OMV's Rsnapshot and Rsync jobs copy it to dumbledore
-- `sync_paperless_to_nas.sh` — root cron job; exports Paperless on copperfield and pulls the export to the NAS disk
 - `ntfy-ssh-login.sh` — notifies on SSH login (run by `pam_exec` from `/etc/pam.d/sshd`)
 - `syncdropbox.sh` / `syncgoogledrive.sh` — rclone sync wrappers
+- `copperfield/scripts/export_paperless.sh` — exports Paperless before Backrest's nightly run
