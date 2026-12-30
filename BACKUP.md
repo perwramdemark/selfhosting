@@ -46,7 +46,7 @@ flowchart LR
 | 04:00 | `syncdropbox.sh` | `houdini`'s crontab | Fetches Dropbox to the NAS disk |
 | 04:05 | `syncgoogledrive.sh` | `houdini`'s crontab | Fetches Google Drive to the NAS disk |
 | 04:30 | Plan `docker-apps` | Backrest on houdini | Backs up `/home/houdini` to dumbledore |
-| 04:45 | Plan `cloud-drives` | Backrest on houdini | Backs up Dropbox and Google Drive to dumbledore |
+| 04:45 | Plan `cloud-apps` | Backrest on houdini | Backs up Dropbox and Google Drive to dumbledore |
 
 The order matters: Backrest must start after the dump, the export and the syncs are done.
 
@@ -59,7 +59,7 @@ would leave out files such as `*.log` from Dropbox too.
 
 ## What is left out
 
-Backrest sees each home folder as `/userdata`, and Dropbox and Google Drive as `/nas/Dropbox` and `/nas/GoogleDrive`. These are excluded in the `docker-apps` plans. `cloud-drives` has no exclusions:
+Backrest sees each home folder as `/userdata`, and Dropbox and Google Drive as `/nas/Dropbox` and `/nas/GoogleDrive`. These are excluded in the `docker-apps` plans. `cloud-apps` has no exclusions:
 
 | Host | Excluded | Why |
 |---|---|---|

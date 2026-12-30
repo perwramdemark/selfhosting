@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fetches Google Drive to the NAS disk. Backrest then backs it up to dumbledore,
 # and restic keeps the older versions.
-# Run from houdini's crontab, before Backrest starts its cloud-drives plan at 04:45.
+# Run from houdini's crontab, before Backrest starts its cloud-apps plan at 04:45.
 #
 # Optional settings in /home/houdini/scripts/.env (not committed):
 #   NTFY_TOKEN
