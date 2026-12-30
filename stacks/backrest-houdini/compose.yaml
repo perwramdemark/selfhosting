@@ -19,6 +19,8 @@ services:
       - backrest_tmp:/tmp
       - /home/houdini/backrest/restore:/restore
       - /home/houdini:/userdata:ro
+      - /srv/dev-disk-by-uuid-0690e9fe-6a27-4996-832c-be833cab6446/Dropbox:/nas/Dropbox:ro
+      - /srv/dev-disk-by-uuid-0690e9fe-6a27-4996-832c-be833cab6446/GoogleDrive:/nas/GoogleDrive:ro
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9898/"]
       interval: 60s

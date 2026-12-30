@@ -80,5 +80,5 @@ Crontab entries only call `.sh` files in the `scripts` folder, never inline comm
 Scripts in `scripts/` run on houdini, and those in `copperfield/scripts/` run on copperfield (installed in `/home/copperfield/scripts/`). Most use ntfy for completion/failure notifications. Key scripts:
 - `audit_containers.sh` — reports which users container processes run as
 - `ntfy-ssh-login.sh` — notifies on SSH login (run by `pam_exec` from `/etc/pam.d/sshd`)
-- `syncdropbox.sh` / `syncgoogledrive.sh` — rclone sync wrappers
+- `syncdropbox.sh` / `syncgoogledrive.sh` — fetch the cloud drives to the NAS disk with rclone, before Backrest's nightly run
 - `copperfield/scripts/export_paperless.sh` — exports Paperless before Backrest's nightly run
