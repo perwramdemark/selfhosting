@@ -66,6 +66,10 @@ dump() {
 }
 
 [ "$(id -u)" -eq 0 ] || { echo "Run as root" >&2; exit 1; }
+
+# The log holds no secrets, so the host's own user owns it
+touch "$LOG" && chown "$HOST:" "$LOG" && chmod 644 "$LOG"
+
 command -v sqlite3 > /dev/null || fail "sqlite3 is not installed"
 
 # Only one run at a time
