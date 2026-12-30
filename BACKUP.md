@@ -30,7 +30,7 @@ flowchart LR
     dumps --> backrest2
     backrest2 -->|03:30| dumbledore
     apps --> backrest1
-    backrest1 -->|04:30| dumbledore
+    backrest1 -->|04:30 apps<br/>04:45 cloud drives| dumbledore
     cloud -->|04:00 rclone| nas
     nas --> backrest1
     dumbledore -->|Home Assistant's own backup| cloud
@@ -45,19 +45,21 @@ flowchart LR
 | 03:30 | Plan `docker-apps` | Backrest on copperfield | Backs up `/home/copperfield` to dumbledore |
 | 04:00 | `syncdropbox.sh` | `houdini`'s crontab | Fetches Dropbox to the NAS disk |
 | 04:05 | `syncgoogledrive.sh` | `houdini`'s crontab | Fetches Google Drive to the NAS disk |
-| 04:30 | Plan `docker-apps` | Backrest on houdini | Backs up `/home/houdini`, Dropbox and Google Drive to dumbledore |
+| 04:30 | Plan `docker-apps` | Backrest on houdini | Backs up `/home/houdini` to dumbledore |
+| 04:45 | Plan `cloud-drives` | Backrest on houdini | Backs up Dropbox and Google Drive to dumbledore |
 
 The order matters: Backrest must start after the dump, the export and the syncs are done.
 
 restic cannot read from Dropbox or Google Drive directly, so rclone fetches the files first. rclone keeps no
-older versions, restic does that.
+older versions, restic does that. The cloud drives have their own plan, because `docker-apps` skips logs and
+would leave out files such as `*.log` from Dropbox too.
 
 **Home Assistant** on dumbledore has its own backup. An add-on sends it to Google Drive, in the folder
 `Home Assistant Snapshots`. `syncgoogledrive.sh` skips that folder.
 
 ## What is left out
 
-Backrest sees each home folder as `/userdata`, and Dropbox and Google Drive as `/nas/Dropbox` and `/nas/GoogleDrive`. These are excluded in the plans:
+Backrest sees each home folder as `/userdata`, and Dropbox and Google Drive as `/nas/Dropbox` and `/nas/GoogleDrive`. These are excluded in the `docker-apps` plans. `cloud-drives` has no exclusions:
 
 | Host | Excluded | Why |
 |---|---|---|
@@ -86,7 +88,7 @@ Old versions are therefore removed on dumbledore, not in Backrest.
 
 ## Is it working?
 
-- **Uptime Kuma** monitors both Backrest jobs, the Paperless export and the Dropbox and Google Drive syncs.
+- **Uptime Kuma** monitors the Backrest plans, the Paperless export and the Dropbox and Google Drive syncs.
 - **ntfy:** `export_paperless.sh`, `syncdropbox.sh` and `syncgoogledrive.sh` send ✅ or ❌ to the `scripts` topic.
 - **Backrest** shows each run and its size. Run a check there now and then.
 
