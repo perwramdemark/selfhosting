@@ -55,8 +55,8 @@ older versions, restic does that. The cloud drives have their own plan, because 
 would leave out files such as `*.log` from Dropbox too.
 
 **Home Assistant** on dumbledore has its own backup. An add-on sends it to Google Drive, in the folder
-`Home Assistant Snapshots`. `syncgoogledrive.sh` fetches the newest one as `home-assistant-latest.tar`, and restic
-keeps the older versions.
+`Home Assistant Snapshots`. It is fetched together with the rest of Google Drive. If several
+backups have the same name, only one of them is fetched. All of them remain in Google Drive.
 
 ## What is left out
 
@@ -113,5 +113,5 @@ The files end up in `backrest/restore` in the home folder on the host. `/userdat
 - **Bazarr:** System → Backups in the app.
 - **Other apps:** stop the container, put its folder back and start it again.
 - **Dropbox, Google Drive:** restore the files and upload them again. Files put back only on the NAS disk are removed by the next sync.
-- **Home Assistant:** restore the backup from Google Drive with the add-on. If that is not possible, upload
-  `home-assistant-latest.tar` from `GoogleDrive/Home Assistant Snapshots` on the NAS disk, or an older version from restic. If it is encrypted, you need its password.
+- **Home Assistant:** restore the backup from Google Drive with the add-on. If that is not possible, use the
+  copy in `GoogleDrive/Home Assistant Snapshots` on the NAS disk, or an older version from restic. If it is encrypted, you need its password.

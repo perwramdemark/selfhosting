@@ -14,7 +14,6 @@
 
 SCRIPTS=/home/houdini/scripts
 NAS=/srv/dev-disk-by-uuid-0690e9fe-6a27-4996-832c-be833cab6446
-HA_FOLDER="Home Assistant Snapshots"
 LOG="$SCRIPTS/rclone.log"
 NTFY_TOPIC="https://ntfy.w8k.site/scripts"
 
@@ -41,29 +40,13 @@ exec 9<"$0"
 flock -n 9 || fail "the previous run is still going"
 
 # Aborts if it would delete more than --max-delete files.
-# Home Assistant's backups are left out here and fetched below.
+# If several files have the same name, only one of them is fetched.
 /usr/bin/rclone sync mygoogledrive:/ "$NAS/GoogleDrive" \
-  --exclude "/$HA_FOLDER/**" \
   --max-delete 500 \
   --log-file="$LOG" --log-level NOTICE \
   || fail "rclone failed, see $LOG"
 
-# Home Assistant gives several backups the same name, and sync only fetches one of
-# those. So find the newest one and fetch it by its ID. restic keeps older versions.
-newest=$(/usr/bin/rclone lsf --files-only --format ti --separator "|" \
-  --log-file="$LOG" --log-level NOTICE "mygoogledrive:/$HA_FOLDER" | sort | tail -n 1)
-[ -n "$newest" ] || fail "found no Home Assistant backup in Google Drive"
-
-HA_FILE="$NAS/GoogleDrive/$HA_FOLDER/home-assistant-latest.tar"
-mkdir -p "$(dirname "$HA_FILE")"
-rm -f "$HA_FILE.part"
-/usr/bin/rclone backend copyid mygoogledrive: "${newest#*|}" "$HA_FILE.part" \
-  --log-file="$LOG" --log-level NOTICE \
-  && tar -tf "$HA_FILE.part" > /dev/null 2>> "$LOG" \
-  && mv -f "$HA_FILE.part" "$HA_FILE" \
-  || fail "could not fetch the Home Assistant backup, see $LOG"
-
-echo "$(date): Google Drive OK, Home Assistant backup from ${newest%%|*}"
+echo "$(date): Google Drive OK"
 notify "✅ Google Drive synced to the NAS disk."
 [ -n "$KUMA_PUSH_URL_SYNCGOOGLEDRIVE" ] && curl -fsS -m 10 -o /dev/null "$KUMA_PUSH_URL_SYNCGOOGLEDRIVE"
 exit 0
