@@ -149,7 +149,7 @@ This repository documents the containers running in my personal homelab. It incl
 
 ## 💾 Backups
 
-Data is collected on houdini's NAS disk every night and copied to a second machine. See **[BACKUP.md](BACKUP.md)** for a diagram, the schedule and how to restore.
+Backrest (restic) sends encrypted backups to a second machine every night. See **[BACKUP.md](BACKUP.md)** for a diagram, the schedule and how to restore.
 
 ---
 

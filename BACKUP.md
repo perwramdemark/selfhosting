@@ -1,36 +1,37 @@
 # Backups
 
-Everything is collected on houdini's NAS disk during the night and then copied to dumbledore.
+houdini and copperfield each run [Backrest](https://github.com/garethgeorge/backrest), a web UI for
+[restic](https://restic.net/). Every night they send an encrypted backup straight to dumbledore.
 
 | Host | Role |
 |---|---|
-| **houdini** | Runs most apps, OpenMediaVault (OMV) and the NAS disk. All backup jobs start here. |
-| **copperfield** | Runs Immich and Paperless. houdini fetches their data over SSH. |
-| **dumbledore** | Holds the second copy. Mounted on houdini as an SMB/CIFS share. |
+| **houdini** | Runs most apps. Backrest backs up its app folders. |
+| **copperfield** | Runs Immich and Paperless. Backrest backs up its app folders. |
+| **dumbledore** | Receives the backups. Runs Home Assistant OS with the Restic Server app. |
 
 ## Overview
 
 ```mermaid
 flowchart LR
-    cloud["Dropbox<br/>Google Drive"]
-    copper["copperfield<br/>Immich, Paperless"]
-    apps["houdini<br/>Sonarr, Radarr<br/>Lidarr, Prowlarr<br/>Bazarr"]
-
-    subgraph nas["NAS disk on houdini"]
-        files["Synced files"]
-        backups["houdini/backups"]
-        snap["rsnapshot<br/>older versions"]
+    subgraph copper["copperfield"]
+        dumps["02:00 Immich database dump<br/>03:00 Paperless export"]
+        backrest2["Backrest"]
     end
 
-    dumbledore[("dumbledore<br/>second copy")]
+    subgraph houdini["houdini"]
+        apps["App folders<br/>and .env files"]
+        backrest1["Backrest"]
+        cloud["Dropbox<br/>Google Drive"]
+        snap["rsnapshot<br/>to be replaced"]
+    end
 
-    cloud -->|every hour| files
-    copper -->|02:30 Immich| files
-    copper -->|04:00 Paperless| backups
-    apps -->|05:00| backups
-    files -->|03:30| snap
-    files -->|05:00 Immich database| backups
-    backups -->|05:30| dumbledore
+    dumbledore[("dumbledore<br/>one restic repo per host")]
+
+    dumps --> backrest2
+    backrest2 -->|03:30| dumbledore
+    apps --> backrest1
+    backrest1 -->|04:30| dumbledore
+    cloud -->|03:30| snap
     snap -->|06:30| dumbledore
 ```
 
@@ -40,76 +41,74 @@ flowchart LR
 |---|---|---|---|
 | Hourly | `syncdropbox.sh`, `syncgoogledrive.sh` | `houdini`'s crontab | Copies both cloud drives to the NAS disk |
 | 02:00 | Immich's own database dump | Immich on copperfield | Writes a dump to Immich's `backups` folder |
-| 02:30 | `sync_immich_to_nas.sh` | root's crontab | Copies photos and database dumps to `immich/` |
-| 03:30 | Rsnapshot | OMV | Saves versions of Dropbox, Google Drive and Immich's `library` and `upload` |
-| 04:00 | `sync_paperless_to_nas.sh` | root's crontab | Exports Paperless and copies the export to `houdini/backups/paperless` |
-| 05:00 | `copy_backups_to_nas.sh` | `houdini`'s crontab | Collects the apps' own backups and Immich's database dumps in `houdini/backups` |
-| 05:30 | Rsync `backups` → `ubuntu` | OMV | Copies `houdini/backups` to dumbledore |
-| 06:30 | Rsync `rsnapshot` → `ubuntu` | OMV | Copies the snapshots to dumbledore |
+| 03:00 | `export_paperless.sh` | `copperfield`'s crontab | Exports documents and database to `paperless/export` |
+| 03:30 | Plan `docker-apps` | Backrest on copperfield | Backs up `/home/copperfield` to dumbledore |
+| 04:30 | Plan `docker-apps` | Backrest on houdini | Backs up `/home/houdini` to dumbledore |
 
-The order matters: each job uses what an earlier one produced.
+The order on copperfield matters: Backrest must start after the dump and the export are done.
 
-## Where things are
+### Not moved to restic yet
 
-Paths on the NAS disk start with `/srv/dev-disk-by-uuid-0690e9fe-6a27-4996-832c-be833cab6446/`,
-and dumbledore is mounted at `/srv/remotemount/ubuntu/`.
+Dropbox and Google Drive still use the old OMV jobs. Keep these until both folders are in Backrest on houdini:
 
-| Data | NAS disk | dumbledore | Older versions |
-|---|---|---|---|
-| Dropbox, Google Drive | `Dropbox/`, `GoogleDrive/` | `srv/<disk>/Dropbox`, `srv/<disk>/GoogleDrive` | Daily, weekly and monthly |
-| Immich photos | `immich/` | `srv/<disk>/immich` | One snapshot, plus deleted files for 30 days |
-| Immich database | `immich/backups/` | `immich/` | One dump per night |
-| Paperless | `houdini/backups/paperless/` | `paperless/` | Latest export, plus deleted files for 30 days |
-| Sonarr, Radarr, Lidarr, Prowlarr, Bazarr | `houdini/backups/<app>/` | `<app>/` | The apps' own backup files |
+| Time | Job | What it does |
+|---|---|---|
+| 03:30 | Rsnapshot | Saves versions of Dropbox and Google Drive on the NAS disk |
+| 06:30 | Rsync `rsnapshot` → `ubuntu` | Copies the snapshots to dumbledore |
 
-Files that disappear from the source are not lost straight away. They are moved to
-`rclone-deleted/`, `immich-deleted/` or `paperless-deleted/` on the NAS disk, in a folder named after the date.
+## What is left out
+
+Backrest sees each home folder as `/userdata`. These are excluded in the plans:
+
+| Host | Excluded | Why |
+|---|---|---|
+| copperfield | Immich `thumbs`, `encoded-video` | Immich can recreate them |
+| copperfield | Immich `postgres`, Paperless `data` | Live databases. The dump and the export replace them |
+| copperfield | `romm`, Stirling PDF's cache and database | |
+| houdini | `immich` | Immich now runs on copperfield |
+| houdini | Jellyfin's cache, subtitles, attachments and `library.*` | |
+| houdini | `minecraft`, AdGuard Home's `work/data`, all logs | |
+
+These are not in any backup job:
+
+- `ebooks/` and `syncthing/` on the NAS disk
+- Films, series and music
+- Home Assistant itself on dumbledore
+
+**Databases on houdini** are copied while the apps are running, so a copy can be damaged.
+Sonarr, Radarr, Lidarr, Prowlarr and Bazarr are safe, because their own backup files are included.
+
+All three hosts are on the same network. Apart from what already lives in Dropbox and Google Drive,
+there is no copy in another location.
+
+## Older versions
+
+The server on dumbledore is append-only: houdini and copperfield can add backups but not delete them.
+Old versions are therefore removed on dumbledore, not in Backrest.
 
 ## Is it working?
 
-- **ntfy:** the Immich, Paperless and app backup scripts send ✅ or ❌ to the `scripts` topic. No message at all also means something is wrong.
-- **Uptime Kuma:** the Dropbox and Google Drive monitors go down if a sync fails.
-- **OMV's jobs** are not covered by either, so check now and then that dumbledore has fresh files:
+- **Uptime Kuma** monitors both Backrest jobs, the Paperless export and the Dropbox and Google Drive syncs.
+- **ntfy:** `export_paperless.sh` sends ✅ or ❌ to the `scripts` topic.
+- **Backrest** shows each run and its size. Run a check there now and then.
 
-```bash
-sudo ls -lt /srv/remotemount/ubuntu/immich | head -3
-sudo ls -lt /srv/remotemount/ubuntu/srv/*/Dropbox | head -3
-```
-
-Logs are in `/home/houdini/scripts/`: `rclone.log`, `immich_sync.log`, `paperless_sync.log` and `backup_copy.log`.
+A green check is not proof that a restore works. Try one now and then.
 
 ## Restoring
 
-Try a restore now and then. A backup that has never been restored is only a guess.
+You need the **restic repository password**. Without it the backups cannot be read, so keep it somewhere
+other than on these three hosts.
 
-- **Single files** from Dropbox, Google Drive or Immich: copy them from `rsnapshot/` or one of the `-deleted` folders.
-- **Immich:** put the files back in Immich's library folder on copperfield, then restore the database dump by following [Immich's guide](https://docs.immich.app/administration/backup-and-restore). Use the version in the dump's file name.
+In Backrest, open the plan, pick a snapshot, browse to the files and restore them to `/restore`.
+The files end up in `backrest/restore` in the home folder on the host. `/userdata` is read-only.
+
+- **Immich:** put the files back in Immich's library folder, then restore the database dump by following
+  [Immich's guide](https://docs.immich.app/administration/backup-and-restore). Use the version in the dump's file name.
 - **Paperless:** start an empty Paperless of the **same version** as the export, put the export in its `export` folder and run:
   ```bash
   docker exec paperless-webserver-1 document_importer ../export
   ```
 - **Sonarr, Radarr, Lidarr, Prowlarr:** System → Backup → Restore in the app.
 - **Bazarr:** System → Backups in the app.
-
-## Not backed up
-
-- `ebooks/` and `syncthing/` on the NAS disk
-- App data for Pocket ID, Tinyauth, Nginx Proxy Manager, AdGuard Home, Seerr, FreshRSS, CrossPoint Sync, Uptime Kuma, Beszel and ntfy
-- The `.env` files, which are not in this repo either
-- Films, series and music in `/mnt/data/media`
-
-houdini, copperfield and dumbledore are on the same network. Apart from what already lives in Dropbox and
-Google Drive, there is no copy in another location.
-
-## Setting up access to copperfield
-
-The Immich and Paperless scripts use SSH keys in `/root/.ssh/` on houdini. Each key can do only one thing,
-which is set in `/home/copperfield/.ssh/authorized_keys` on copperfield:
-
-```
-command="/usr/bin/rrsync -ro /home/copperfield/immich/library",restrict ssh-ed25519 … immich-backup
-command="docker exec paperless-webserver-1 document_exporter ../export --delete --compare-json --no-progress-bar",restrict ssh-ed25519 … paperless_export
-command="/usr/bin/rrsync -ro /home/copperfield/paperless/export",restrict ssh-ed25519 … paperless_backup
-```
-
-The `copperfield` user must be in the `_ssh` group, because OMV only allows SSH logins for that group and `root`.
+- **Other apps:** stop the container, put its folder back and start it again.
+- **Dropbox, Google Drive:** copy the files from `rsnapshot/` or `rclone-deleted/` on the NAS disk.
