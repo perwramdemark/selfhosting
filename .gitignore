@@ -31,6 +31,9 @@ immich/postgres/
 glance/Dockerfile
 /glance/assets/*
 !/glance/assets/user.css
+!/glance/assets/w-logo.svg
+!/glance/assets/w-icon-512.png
+!/glance/assets/favicon.ico
 /jellyfin/
 /jellyseerr/
 /kuma/

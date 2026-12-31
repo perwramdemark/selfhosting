@@ -1,6 +1,11 @@
 server:
   assets-path: /app/assets
 
+branding:
+  logo-url: /assets/w-logo.svg
+  favicon-url: /assets/favicon.ico
+  app-icon-url: /assets/w-icon-512.png
+
 theme:
   # Note: assets are cached by the browser, changes to the CSS file
   # will not be reflected until the browser cache is cleared (Ctrl+F5)
