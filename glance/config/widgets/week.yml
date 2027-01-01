@@ -1,0 +1,28 @@
+# The current week on one line, with the ISO week number first
+- type: custom-api
+  title: Calendar
+  cache: 5m
+  template: |
+    {{ $today := now }}
+    {{ $monday := $today }}
+    {{ range $i := 7 }}
+      {{ $day := $today.AddDate 0 0 (sub 0 $i) }}
+      {{ if eq ($day.Format "Mon") "Mon" }}{{ $monday = $day }}{{ end }}
+    {{ end }}
+    {{/* The ISO week number is decided by the week's Thursday */}}
+    {{ $thursday := $monday.AddDate 0 0 3 }}
+    {{ $week := add (div (sub $thursday.YearDay 1) 7) 1 }}
+    <div class="flex justify-between text-center" title="{{ $today.Format "Monday 2 January 2006" }}">
+      <div style="padding: 0.4rem 0;">
+        <div class="size-h6 color-subdue">Week</div>
+        <div>{{ $week }}</div>
+      </div>
+      {{ range $i := 7 }}
+        {{ $day := $monday.AddDate 0 0 $i }}
+        {{ $isToday := eq ($day.Format "2006-01-02") ($today.Format "2006-01-02") }}
+        <div style="padding: 0.4rem 0.6rem; border-radius: var(--border-radius);{{ if $isToday }} background: var(--color-widget-background-highlight);{{ end }}">
+          <div class="size-h6 color-subdue">{{ slice ($day.Format "Mon") 0 2 }}</div>
+          <div{{ if $isToday }} class="color-highlight"{{ end }}>{{ $day.Day }}</div>
+        </div>
+      {{ end }}
+    </div>
