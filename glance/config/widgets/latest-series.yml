@@ -1,0 +1,31 @@
+# Fetches the latest episodes and shows each series once, with its newest episode.
+# The limit is high so that a whole season added at once doesn't push out the other series.
+- type: custom-api
+  title: Latest series
+  title-url: https://jellyfin.w8k.site
+  frameless: true
+  cache: 15m
+  url: ${JELLYFIN_URL}/Items?IncludeItemTypes=Episode&Recursive=true&IsMissing=false&SortBy=DateCreated&SortOrder=Descending&Fields=DateCreated&Limit=200
+  headers:
+    Authorization: 'MediaBrowser Token="${JELLYFIN_API_KEY}"'
+  template: |
+    <div class="carousel-container">
+      <div class="cards-horizontal carousel-items-container">
+        {{ range $i, $e := .JSON.Array "Items" | unique "SeriesId" }}
+        {{ if lt $i 12 }}
+        <a class="card widget-content-frame thumbnail-parent" style="width: 14rem; flex-shrink: 0;" href="https://jellyfin.w8k.site/web/#/details?id={{ $e.String "SeriesId" }}" target="_blank" rel="noreferrer">
+          <img class="thumbnail" loading="lazy" alt="" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--border-radius) var(--border-radius) 0 0;" src="https://jellyfin.w8k.site/Items/{{ $e.String "SeriesId" }}/Images/Primary?maxHeight=400&quality=90">
+          <div style="padding: 0.8rem 1rem;">
+            <div class="color-highlight text-truncate" title="{{ $e.String "SeriesName" }}: {{ $e.String "Name" }}">{{ $e.String "SeriesName" }}</div>
+            <ul class="list-horizontal-text flex-nowrap size-h5">
+              {{ if $e.Exists "IndexNumber" }}<li>{{ printf "S%02dE%02d" ($e.Int "ParentIndexNumber") ($e.Int "IndexNumber") }}</li>{{ end }}
+              <li class="shrink-0" {{ $e.String "DateCreated" | parseRelativeTime "rfc3339" }}></li>
+            </ul>
+          </div>
+        </a>
+        {{ end }}
+        {{ else }}
+        <div>No episodes found</div>
+        {{ end }}
+      </div>
+    </div>

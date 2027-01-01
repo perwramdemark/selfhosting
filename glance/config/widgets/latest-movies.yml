@@ -1,0 +1,27 @@
+- type: custom-api
+  title: Latest movies
+  title-url: https://jellyfin.w8k.site
+  frameless: true
+  cache: 15m
+  url: ${JELLYFIN_URL}/Items?IncludeItemTypes=Movie&Recursive=true&SortBy=DateCreated&SortOrder=Descending&Fields=DateCreated&Limit=12
+  headers:
+    Authorization: 'MediaBrowser Token="${JELLYFIN_API_KEY}"'
+  template: |
+    <div class="carousel-container">
+      <div class="cards-horizontal carousel-items-container">
+        {{ range .JSON.Array "Items" }}
+        <a class="card widget-content-frame thumbnail-parent" style="width: 14rem; flex-shrink: 0;" href="https://jellyfin.w8k.site/web/#/details?id={{ .String "Id" }}" target="_blank" rel="noreferrer">
+          <img class="thumbnail" loading="lazy" alt="" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--border-radius) var(--border-radius) 0 0;" src="https://jellyfin.w8k.site/Items/{{ .String "Id" }}/Images/Primary?maxHeight=400&quality=90">
+          <div style="padding: 0.8rem 1rem;">
+            <div class="color-highlight text-truncate" title="{{ .String "Name" }}">{{ .String "Name" }}</div>
+            <ul class="list-horizontal-text flex-nowrap size-h5">
+              {{ if .Int "ProductionYear" }}<li>{{ .Int "ProductionYear" }}</li>{{ end }}
+              <li class="shrink-0" {{ .String "DateCreated" | parseRelativeTime "rfc3339" }}></li>
+            </ul>
+          </div>
+        </a>
+        {{ else }}
+        <div>No movies found</div>
+        {{ end }}
+      </div>
+    </div>

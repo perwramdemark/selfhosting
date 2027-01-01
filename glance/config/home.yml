@@ -31,6 +31,11 @@
 
     - size: full
       widgets:
+        - type: group
+          widgets:
+            - $include: widgets/latest-movies.yml
+            - $include: widgets/latest-series.yml
+
         - type: docker-containers
           title: HOUDINI DOCKER CONTAINERS
           hide-by-default: false
