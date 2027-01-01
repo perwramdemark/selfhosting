@@ -22,8 +22,7 @@
           units: metric
           hour-format: 24h
 
-        - type: calendar-legacy
-          start-sunday: false
+        - $include: widgets/week.yml
 
         - $include: widgets/kuma.yml
 
