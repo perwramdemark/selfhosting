@@ -23,6 +23,7 @@
         {{ $lastHomeScore := "?" }}
         {{ $lastAwayScore := "?" }}
         {{ $lastDate := "N/A" }}
+        {{ $lastResult := "" }}
     
         {{ range $matches }}
           {{ $matchData := .Value }} {{/* Get underlying map/object */}}
@@ -37,8 +38,18 @@
     
             {{ $lastHomeScore = "?" }} {{/* Default */}}
             {{ $lastAwayScore = "?" }} {{/* Default */}}
+            {{ $lastResult = "" }}
             {{ $scoreObj := index $matchData "score" }}
             {{ if $scoreObj }}
+              {{/* score.winner also covers games decided on penalties. Team 57 is Arsenal */}}
+              {{ $winner := index $scoreObj "winner" | printf "%v" }}
+              {{ $homeId := "" }}
+              {{ if $homeTeamObj }}{{ $homeId = index $homeTeamObj "id" | printf "%v" }}{{ end }}
+              {{ if eq $winner "DRAW" }}
+                {{ $lastResult = "draw" }}
+              {{ else if or (eq $winner "HOME_TEAM") (eq $winner "AWAY_TEAM") }}
+                {{ if eq (eq $winner "HOME_TEAM") (eq $homeId "57") }}{{ $lastResult = "win" }}{{ else }}{{ $lastResult = "loss" }}{{ end }}
+              {{ end }}
               {{ $fullTimeObj := index $scoreObj "fullTime" }}
               {{ if $fullTimeObj }}
                 {{ $homeScoreVal := index $fullTimeObj "home" }}
@@ -66,6 +77,7 @@
         {{ if $lastFound }}
           <div class="color-primary">
             {{ $lastHomeTeam }} {{ $lastHomeScore }} - {{ $lastAwayScore }} {{ $lastAwayTeam }}
+            {{ if eq $lastResult "win" }}✅{{ else if eq $lastResult "loss" }}❌{{ else if eq $lastResult "draw" }}➖{{ end }}
           </div>
           {{ $dateStr := $lastDate }}
           {{ if and $dateStr (ne $dateStr "N/A") (ge (len $dateStr) 16) }}
