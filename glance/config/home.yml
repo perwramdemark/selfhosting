@@ -25,6 +25,8 @@
         - type: calendar-legacy
           start-sunday: false
 
+        - $include: widgets/kuma.yml
+
         - $include: widgets/beszel.yml
 
         - $include: widgets/unifi.yml

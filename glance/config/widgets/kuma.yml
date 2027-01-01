@@ -1,0 +1,48 @@
+# Reads the Kuma status page "glance", which scripts/kuma-status-page.js creates.
+# Shows only the monitors that aren't up. Heartbeat status: 0 down, 1 up, 2 pending, 3 maintenance
+- type: custom-api
+  title: Uptime Kuma
+  title-url: https://kuma.w8k.site
+  cache: 1m
+  url: http://192.168.1.10:3001/api/status-page/heartbeat/glance
+  subrequests:
+    page:
+      url: http://192.168.1.10:3001/api/status-page/glance
+  template: |
+    {{ $beats := .JSON }}
+    {{ $page := .Subrequest "page" }}
+    {{ $total := 0 }}
+    {{ $up := 0 }}
+    {{ range $page.JSON.Array "publicGroupList" }}
+      {{ range .Array "monitorList" }}
+        {{ $total = add $total 1 }}
+        {{ if eq ($beats.Int (printf "heartbeatList.%d.@reverse.0.status" (.Int "id"))) 1 }}{{ $up = add $up 1 }}{{ end }}
+      {{ end }}
+    {{ end }}
+    {{ if eq $total 0 }}
+      <div class="color-negative">No monitors on the status page "glance" ({{ $page.Response.StatusCode }})</div>
+    {{ else if eq $up $total }}
+      <div><span class="color-positive">●</span> <span class="color-highlight">All {{ $total }} up</span></div>
+    {{ else }}
+      <div class="color-highlight">{{ $up }} of {{ $total }} up</div>
+      <ul class="list list-gap-10 margin-top-10">
+        {{ range $page.JSON.Array "publicGroupList" }}
+          {{ $group := .String "name" }}
+          {{ range .Array "monitorList" }}
+            {{ $beat := $beats.Get (printf "heartbeatList.%d.@reverse.0" (.Int "id")) }}
+            {{ $status := $beat.Int "status" }}
+            {{ if not ($beat.Exists "status") }}{{ $status = -1 }}{{ end }}
+            {{ if ne $status 1 }}
+            <li class="flex justify-between gap-10">
+              <div class="text-truncate">
+                <span class="{{ if eq $status 0 }}color-negative{{ else }}color-subdue{{ end }}">●</span>
+                <span class="color-highlight">{{ .String "name" }}</span>
+                <span class="size-h5">{{ $group }}</span>
+              </div>
+              <div class="size-h5 shrink-0">{{ if eq $status 0 }}down{{ else if eq $status 2 }}pending{{ else if eq $status 3 }}maintenance{{ else }}no data{{ end }}</div>
+            </li>
+            {{ end }}
+          {{ end }}
+        {{ end }}
+      </ul>
+    {{ end }}
